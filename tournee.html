@@ -117,7 +117,7 @@ const CHAMPS = [
   ["formule", "Formule", "TRIO ou FULL BAND"], ["premiere", "1re(s) partie(s)", "Aucune"]];
 
 function tabs() {
-  const list = (ADMIN ? [["suivi", "Suivi"]] : []).concat([["com", "Com"], ["logistique", "Logistique"]]);
+  const list = (ADMIN ? [["suivi", "Suivi"]] : []).concat([["dates", "Toutes les dates"], ["com", "Com"], ["logistique", "Logistique"]]);
   $("#tabs").innerHTML = list.map(([id, l]) => `<button type="button" data-tab="${id}" ${TAB === id ? 'aria-current="page"' : ""}>${l}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); });
 }
@@ -212,6 +212,32 @@ function bindLog() {
   });
 }
 
+const REQUIS = [["date_txt", "date"], ["heure", "horaire"], ["salle", "salle"], ["adresse", "adresse"], ["page", "page internet"], ["billetterie", "billetterie"], ["formule", "formule"]];
+function manqueCom(d) { return REQUIS.filter(([k]) => !String(val(d, k)).trim()).map(([, l]) => l); }
+function logDe(d) {
+  const se = (T.series || []).find(s => (s.dates || []).includes(d.id) || s.id === "s-" + d.id || (s.id || "").includes(d.id));
+  return se;
+}
+function renderDates() {
+  const rows = T.dates.map(d => {
+    const m = manqueCom(d), pub = visOf(d) !== "confidentiel", se = logDe(d);
+    const fdr = se ? ((se.fdr || []).length ? '<span class="st ok">✓</span>' : '<span class="st todo">À envoyer</span>') : '<span class="st todo">À envoyer</span>';
+    const bil = se && (se.billets || []).length && se.billets.every(b => b.ok) ? '<span class="st ok">✓</span>' : '<span class="st todo">À envoyer</span>';
+    const fut = avenir(d);
+    return `<tr class="${fut ? "" : "passe"}"><td><b>${esc(d.court || d.date_txt)}</b></td><td>${esc(val(d, "salle"))}<br><span class="hint">${esc(d.ville || "")}${d.dep ? " · " + esc(d.dep) : ""}</span></td>
+      <td><span class="st ${pub ? "pub" : "conf"}">${pub ? "Public" : "Confid."}</span></td>
+      <td style="text-align:left">${m.length ? `<span class="st todo" style="height:auto;padding:6px 10px;text-align:left">Il manque : ${esc(m.join(", "))}</span>` : '<span class="st ok">✓ Complet</span>'}</td>
+      <td>${fut ? fdr : '<span class="st na">—</span>'}</td><td>${fut ? bil : '<span class="st na">—</span>'}</td>
+      <td>${fut ? `<button type="button" class="btn" data-go="${esc(d.id)}" style="min-height:40px">Compléter</button>` : ""}</td></tr>`;
+  }).join("");
+  const fut = T.dates.filter(avenir), n = fut.filter(d => manqueCom(d).length).length;
+  return `<section class="card"><h2 class="bb">Toutes les dates</h2>
+    <p style="margin:0;font-size:16px">${n ? `<b style="color:var(--moutf)">${n} date${n > 1 ? "s" : ""} à compléter.</b>` : '<b class="ok">Tout est complet ✓</b>'} Cliquez sur « Compléter ».</p></section>
+  <div class="scroll"><table class="suivi"><thead><tr><th>Date</th><th>Lieu</th><th>Visibilité</th><th style="text-align:left">Infos pour le public</th><th>Feuille de route</th><th>Billets</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint">Jaune = à compléter · les dates passées sont en pâle.</p>`;
+}
+function bindDates() { document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { CUR = b.dataset.go; TAB = "com"; render(); window.scrollTo(0, 0); }); }
+
 function renderSuivi() {
   const st = (s) => { const k = { ok: "ok", todo: "todo", na: "na" }[s && s.etat] || "inc"; return `<span class="st ${k}">${esc((s && s.t) || (k === "ok" ? "✓" : k === "na" ? "—" : "?"))}</span>`; };
   const rows = T.dates.map(d => {
@@ -233,6 +259,7 @@ function render() {
   const app = $("#app");
   if (TAB === "suivi" && ADMIN) { app.innerHTML = renderSuivi(); }
   else if (TAB === "logistique") { app.innerHTML = renderLog(); bindLog(); }
+  else if (TAB === "dates") { app.innerHTML = renderDates(); bindDates(); }
   else { TAB = "com"; tabs(); app.innerHTML = renderCom(); bindCom(); }
   try { history.replaceState(null, "", location.pathname + location.hash.split("~")[0] + "~" + TAB); } catch (e) {}
 }
@@ -261,7 +288,7 @@ function fail(t) { $("#app").innerHTML = `<p class="msg">${esc(t)}</p>`; }
   $("#titre").textContent = "Espace Tournée · " + T.artiste;
   $("#soustitre").textContent = ADMIN ? "Vue 10 Doigts en Cavale" : (T.site_tournee ? "Site de la tournée : " + T.site_tournee : "");
   document.title = T.artiste + " · Espace Tournée";
-  TAB = tab0 || (ADMIN ? "suivi" : "com");
+  TAB = tab0 || (ADMIN ? "suivi" : "dates");
   render();
 })();
 </script>
