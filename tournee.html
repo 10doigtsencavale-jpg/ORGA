@@ -181,12 +181,12 @@ function renderLog() {
       <div class="grid">
         <div class="card depot"><h3 class="bb">1 · Votre feuille de route</h3>
           ${(se.fdr || []).map(f => `<span class="ok">✓ ${esc(f)}</span>`).join("") || `<span class="hint">Pas encore reçue.</span>`}
-          ${dep.fdr ? `<a class="btn plein" href="${esc(dep.fdr)}" >Envoyer la feuille de route</a>` : ""}
-          <span class="hint">Par mail à ${esc(T.mail || "contact@10doigtsencavale.com")}, en pièce jointe. PDF, Word ou photo. Une feuille pour plusieurs dates, c'est OK.</span></div>
+          ${dep.dossier ? `<a class="btn plein" href="${esc(dep.dossier)}" target="_blank" rel="noopener">Déposer dans le dossier</a>` : ""}${dep.fdr ? `<a class="btn" href="${esc(dep.fdr)}">Ou envoyer par mail</a>` : ""}
+          <span class="hint">PDF, Word ou photo. Une feuille pour plusieurs dates, c'est OK. Le dossier s'ouvre avec votre compte Google.</span></div>
         <div class="card depot"><h3 class="bb">2 · Les billets de la chansigneuse</h3>
           ${(se.billets || []).length ? "" : `<span class="hint">Pas encore reçus.</span>`}
           ${(se.billets || []).map(b => `<span style="font-size:15px"><b style="color:${b.sens === "RETOUR" ? "var(--turqf)" : "var(--bleu)"}">${esc(b.sens)}</b> · ${esc(b.txt)} · ${b.ok ? '<b class="ok">✓ Reçu</b>' : '<b style="color:var(--moutf)">À déposer</b>'}</span>`).join("")}
-          ${dep.billets ? `<a class="btn plein" href="${esc(dep.billets)}" >Envoyer un billet</a>` : ""}</div>
+          ${dep.dossier ? `<a class="btn plein" href="${esc(dep.dossier)}" target="_blank" rel="noopener">Déposer dans le dossier</a>` : ""}${dep.billets ? `<a class="btn" href="${esc(dep.billets)}">Ou envoyer par mail</a>` : ""}</div>
       </div>
       ${anos.length ? `<section class="card" style="border:3px solid var(--mout);padding:16px">
         <h3 class="bb" style="color:var(--moutf)">ANOMALIE : Différences relevées</h3>
@@ -204,7 +204,7 @@ function renderLog() {
     </section>`;
   }).join("");
   return blocs || `<div class="card"><h2 class="bb">Logistique</h2><p>Envoyez votre feuille de route et les billets. 10 Doigts fait le reste.</p>
-    ${dep.fdr ? `<a class="btn plein" href="${esc(dep.fdr)}" >Envoyer la feuille de route</a>` : ""}</div>`;
+    ${dep.dossier ? `<a class="btn plein" href="${esc(dep.dossier)}" target="_blank" rel="noopener">Déposer dans le dossier</a>` : ""}${dep.fdr ? `<a class="btn" href="${esc(dep.fdr)}">Ou envoyer par mail</a>` : ""}</div>`;
 }
 function bindLog() {
   document.querySelectorAll("[data-ano]").forEach(b => b.onclick = () => {
