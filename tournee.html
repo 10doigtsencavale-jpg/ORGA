@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Espace Tournée · 10 Doigts en Cavale</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bleu:#2e3bb2;--fond:#eef2fb;--txt:#1b1f3b;--gris:#4a5175;--bord:#c9d1ee;--turq:#87cabe;--turqf:#1f6f63;--mout:#f7a42b;--moutf:#7a4a00;--vertf:#1e6b35;--vertp:#dff3e4;--jaunep:#fff1d6;--conf:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);font-family:Inter,system-ui,sans-serif;color:var(--txt);-webkit-text-size-adjust:100%}
+a{color:var(--bleu)}
+.bb{font-family:"Bebas Neue",sans-serif;font-weight:400;letter-spacing:.5px}
+header{background:var(--bleu);color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 20px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.top img{width:48px;height:48px;border-radius:50%;background:#fff;object-fit:contain}
+.top h1{margin:0;font-size:32px;line-height:1}
+.top .sub{font-size:14px;opacity:.9}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+nav.tabs button{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+nav.tabs button[aria-current="page"]{background:#fff;color:var(--bleu);border-color:#fff;font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card h2,.card h3{margin:0;color:var(--bleu)}
+.card h2{font-size:28px}.card h3{font-size:24px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-weight:700;font-size:14px}
+.i{min-height:46px;padding:0 12px;border-radius:10px;border:2px solid var(--bord);font:500 16px Inter,sans-serif;color:var(--txt);background:#fff;width:100%}
+textarea.i{padding:12px;min-height:90px;resize:vertical}
+.i.vide{border-style:dashed;border-color:var(--mout);background:#fffaf0}
+.hint{font-size:13px;color:var(--gris)}
+.ok{color:var(--vertf);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--bord);background:#fff;font:700 14px Inter,sans-serif;color:var(--txt);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.vis{display:flex;border-radius:14px;overflow:hidden;border:3px solid var(--bleu)}
+.vis button{min-height:52px;padding:0 22px;border:none;background:#fff;font:700 16px Inter,sans-serif;cursor:pointer;color:var(--bleu)}
+.vis button.on-pub{background:var(--bleu);color:#fff}
+.vis button.conf{color:var(--conf)}
+.vis button.on-conf{background:var(--conf);color:#fff}
+.visinfo{padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--bleu);background:#fff;color:var(--bleu);font:700 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.plein{background:var(--bleu);color:#fff}
+.depot{border:2px dashed var(--bleu)}
+.ano{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#fffaf0;font-size:15px}
+@media(max-width:760px){.ano{grid-template-columns:1fr}}
+table.suivi{border-collapse:collapse;width:100%;min-width:980px;font-size:14px}
+.suivi th{background:var(--bleu);color:#fff;text-align:center;padding:12px 8px;font-size:13px}
+.suivi th:first-child,.suivi th:nth-child(2){text-align:left}
+.suivi td{padding:10px 8px;border-bottom:1px solid #e3e7f5;text-align:center;vertical-align:middle}
+.suivi td:first-child,.suivi td:nth-child(2){text-align:left}
+.suivi tr.passe{opacity:.55}
+.st{display:inline-flex;min-width:44px;height:34px;padding:0 8px;border-radius:10px;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.st.ok{background:var(--vertp);color:var(--vertf)}.st.todo{background:var(--jaunep);color:var(--moutf)}.st.na{background:#eef0f5;color:#8a90ad}.st.inc{background:#e9ebf3;color:var(--gris)}
+.st.pub{background:#e7eaf8;color:var(--bleu)}.st.conf{background:var(--conf);color:#fff}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile{background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;border:3px solid var(--turq)}
+.tile.todo{border-color:var(--mout)}
+.tile b{font-family:"Bebas Neue",sans-serif;font-size:42px;line-height:1;font-weight:400}
+.scroll{overflow-x:auto;background:#fff;border-radius:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--txt);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:9}
+.msg{max-width:560px;margin:60px auto;text-align:center;font-size:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <img src="icon-192.png" alt="Logo 10 Doigts en Cavale">
+  <div><h1 class="bb" id="titre">Espace Tournée</h1><div class="sub" id="soustitre"></div></div>
+  <nav class="tabs" id="tabs" aria-label="Onglets"></nav>
+</div></header>
+<main id="app"><p class="msg">Chargement…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* Espace Tournée : page de la prod d'un artiste (Com + Logistique) et vue Suivi pour 10 Doigts.
+   Même principe qu'ORGA : données chiffrées dans e/<fichier>.json, clé seulement dans le lien (#fichier.clé),
+   code équipe après « ! ». Les réponses partent dans le même formulaire Google qu'ORGA, avec la source « prod ». */
+const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSduVfDHGsYRQjoz9kRyZXjB6o-_KfHsIu15AlCrXnDhPfM7kA/formResponse",
+  ev: "338904261", pt: "1150754807", rep: "1563863016", src: "591334309" };
+let T = null, FILEID = "", ADMIN = false, CODE = "", TAB = "", CUR = "", LOCAL = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 2600); }
+function save() { try { localStorage.setItem("tournee-" + FILEID, JSON.stringify(LOCAL)); } catch (e) {} }
+function load() { try { LOCAL = JSON.parse(localStorage.getItem("tournee-" + FILEID) || "{}"); } catch (e) { LOCAL = {}; } }
+async function sig(point, texte) {
+  if (!CODE) return "";
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(CODE + "|" + point + "|" + texte));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+async function post(point, texte) {
+  LOCAL[point] = { texte, date: new Date().toISOString() }; save();
+  let source = ADMIN ? "10DEC:ok:" + await sig(point, texte) : "prod";
+  const body = new URLSearchParams();
+  body.append("entry." + FORM.ev, FILEID); body.append("entry." + FORM.pt, point);
+  body.append("entry." + FORM.rep, texte); body.append("entry." + FORM.src, source);
+  fetch(FORM.url, { method: "POST", mode: "no-cors", body }).then(() => toast("Enregistré ✓")).catch(() => toast("Pas envoyé. Vérifiez la connexion."));
+}
+/* Valeur affichée : saisie locale plus récente que la synchro, sinon donnée du fichier. */
+function val(d, champ) { const l = LOCAL["com:" + d.id + ":" + champ]; return l ? l.texte : (d[champ] == null ? "" : d[champ]); }
+function visOf(d) { const l = LOCAL["vis:" + d.id]; return l ? l.texte : (d.vis || "public"); }
+const today = new Date().toISOString().slice(0, 10);
+const avenir = d => !d.iso || (d.fin || d.iso) >= today;
+
+const CHAMPS = [
+  ["date_txt", "Date", "Ex. : ven. 4 déc. 2026"], ["heure", "Horaire du concert", "??h??"],
+  ["salle", "Nom de la salle ou du festival", ""], ["adresse", "Adresse", "Rue, code postal, ville"],
+  ["page", "Page internet de la salle/festival", "Lien"], ["billetterie", "Billetterie", "Lien"],
+  ["formule", "Formule", "TRIO ou FULL BAND"], ["premiere", "1re(s) partie(s)", "Aucune"]];
+
+function tabs() {
+  const list = (ADMIN ? [["suivi", "Suivi"]] : []).concat([["com", "Com"], ["logistique", "Logistique"]]);
+  $("#tabs").innerHTML = list.map(([id, l]) => `<button type="button" data-tab="${id}" ${TAB === id ? 'aria-current="page"' : ""}>${l}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); });
+}
+function dateChips() {
+  const ds = T.dates.filter(avenir);
+  if (!ds.find(d => d.id === CUR)) CUR = (ds[0] || T.dates[0] || {}).id;
+  return `<div class="chips" role="group" aria-label="Choisir la date">${ds.map(d => `<button type="button" class="chip" data-d="${esc(d.id)}" aria-pressed="${d.id === CUR}">${esc(d.court || d.date_txt)}</button>`).join("")}</div>`;
+}
+function bindChips() { document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { CUR = b.dataset.d; render(); }); }
+
+function renderCom() {
+  const d = T.dates.find(x => x.id === CUR) || T.dates.filter(avenir)[0];
+  if (!d) return `<div class="card"><p>Aucune date à venir.</p></div>`;
+  CUR = d.id;
+  const pub = visOf(d) !== "confidentiel";
+  const fields = CHAMPS.map(([k, l, ph]) => {
+    const v = val(d, k);
+    return `<div class="f"><label for="c-${k}">${l}</label><input class="i ${v ? "" : "vide"}" id="c-${k}" data-champ="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off">${k === "adresse" && d.dep ? `<span class="hint">Département : ${esc(d.dep)}</span>` : ""}</div>`;
+  }).join("");
+  const errs = (T.doc_erreurs || []).map(e => `<li><b>${esc(e.type)}</b> · ${esc(e.texte)}</li>`).join("");
+  const off = (T.off || []).map(o => `<li>${esc(o)}</li>`).join("");
+  return `${dateChips()}
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    <h2 class="bb" style="margin:0;font-size:32px;color:var(--bleu);flex:1 1 360px">${esc(d.date_txt)} · ${esc(val(d, "salle"))}</h2>
+    <div class="vis" role="group" aria-label="Visibilité">
+      <button type="button" id="v-pub" class="${pub ? "on-pub" : ""}" aria-pressed="${pub}">Public</button>
+      <button type="button" id="v-conf" class="conf ${pub ? "" : "on-conf"}" aria-pressed="${!pub}">Confidentiel</button>
+    </div>
+  </div>
+  <div class="visinfo" style="background:${pub ? "#e7eaf8" : "#fdebe0"};color:${pub ? "var(--bleu)" : "#9a3412"}">${pub ? "Public : 10 Doigts prépare les stories, l’AGENDA et le site." : "Confidentiel : « Annonce prochainement ». Rien sur les réseaux."}</div>
+  <section class="card" style="border:3px solid var(--bleu)">
+    <h3 class="bb">Infos pour le public</h3>
+    <div class="grid">${fields}</div>
+    <div class="f"><label for="c-notes">Notes libres</label><textarea class="i" id="c-notes" data-champ="notes" placeholder="Une info utile pour la com ?">${esc(val(d, "notes"))}</textarea></div>
+    <p class="hint">Chaque case s'enregistre quand vous la quittez. Vous pouvez aussi continuer votre Google Doc : nous le relisons.</p>
+  </section>
+  <div class="grid" style="align-items:start">
+    ${errs ? `<section class="card" style="border:3px solid var(--mout)"><h3 class="bb" style="color:var(--moutf)">Votre Google Doc : à corriger</h3><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${errs}</ul>${T.doc ? `<a href="${esc(T.doc)}" target="_blank" rel="noopener">Ouvrir le doc</a>` : ""}</section>` : ""}
+    ${off ? `<section class="card" style="border:2px solid var(--turq)"><h3 class="bb">Off · ${esc(T.artiste)} indispo</h3><ul style="margin:0;padding-left:20px">${off}</ul></section>` : ""}
+  </div>`;
+}
+function bindCom() {
+  bindChips();
+  document.querySelectorAll("[data-champ]").forEach(el => el.addEventListener("change", () => {
+    const v = el.value.trim(); post("com:" + CUR + ":" + el.dataset.champ, v); el.classList.toggle("vide", !v);
+  }));
+  const set = v => { post("vis:" + CUR, v); render(); };
+  $("#v-pub") && ($("#v-pub").onclick = () => set("public"));
+  $("#v-conf") && ($("#v-conf").onclick = () => set("confidentiel"));
+}
+
+function renderLog() {
+  const s = T.series || [];
+  const dep = T.depot || {};
+  const blocs = s.map(se => {
+    const anos = (se.anomalies || []).filter(a => !LOCAL["ano:" + se.id + ":" + a.id]);
+    const choisis = (se.anomalies || []).filter(a => LOCAL["ano:" + se.id + ":" + a.id]);
+    return `<section class="card" style="border:3px solid var(--bleu)">
+      <span class="hint" style="font-weight:700">${esc(se.titre_petit || "")}</span>
+      <h2 class="bb" style="font-size:32px">${esc(se.titre)}</h2>
+      <div class="grid">
+        <div class="card depot"><h3 class="bb">1 · Votre feuille de route</h3>
+          ${(se.fdr || []).map(f => `<span class="ok">✓ ${esc(f)}</span>`).join("") || `<span class="hint">Pas encore reçue.</span>`}
+          ${dep.fdr ? `<a class="btn plein" href="${esc(dep.fdr)}" target="_blank" rel="noopener">Déposer la feuille de route</a>` : ""}
+          <span class="hint">PDF, Word ou photo. Sans compte. Ou par mail à ${esc(T.mail || "contact@10doigtsencavale.com")}.</span></div>
+        <div class="card depot"><h3 class="bb">2 · Les billets de la chansigneuse</h3>
+          ${(se.billets || []).length ? "" : `<span class="hint">Pas encore reçus.</span>`}
+          ${(se.billets || []).map(b => `<span style="font-size:15px"><b style="color:${b.sens === "RETOUR" ? "var(--turqf)" : "var(--bleu)"}">${esc(b.sens)}</b> · ${esc(b.txt)} · ${b.ok ? '<b class="ok">✓ Reçu</b>' : '<b style="color:var(--moutf)">À déposer</b>'}</span>`).join("")}
+          ${dep.billets ? `<a class="btn plein" href="${esc(dep.billets)}" target="_blank" rel="noopener">Déposer un billet</a>` : ""}</div>
+      </div>
+      ${anos.length ? `<section class="card" style="border:3px solid var(--mout);padding:16px">
+        <h3 class="bb" style="color:var(--moutf)">ANOMALIE : Différences relevées</h3>
+        <p style="margin:0">Quelle info est la bonne ? Cliquez sur celle à garder.</p>
+        ${anos.map(a => `<div class="ano"><b>${esc(a.quoi)}</b><span>${esc(a.src_a)} : <b>${esc(a.a)}</b></span><span>${esc(a.src_b)} : <b>${esc(a.b)}</b></span>
+          <div class="chips"><button type="button" class="btn plein" data-ano="${esc(se.id)}|${esc(a.id)}|${esc(a.b)}">Garder ${esc(a.b)}</button><button type="button" class="btn" data-ano="${esc(se.id)}|${esc(a.id)}|${esc(a.a)}">Garder ${esc(a.a)}</button></div></div>`).join("")}
+      </section>` : ""}
+      ${choisis.length ? `<p class="hint">${choisis.map(a => `✓ ${esc(a.quoi)} : ${esc(LOCAL["ano:" + se.id + ":" + a.id].texte)}`).join(" · ")}</p>` : ""}
+      ${(se.compris || []).length ? `<section class="card" style="border:3px solid var(--turq);padding:16px">
+        <h3 class="bb" style="color:var(--turqf)">Ce que nous avons compris</h3>
+        ${se.chansigneuse ? `<span class="st pub" style="align-self:flex-start">Chansigneuse : ${esc(se.chansigneuse)}</span>` : ""}
+        <div class="grid">${se.compris.map(j => `<div style="padding:14px;border-radius:12px;background:#f6f7fb;display:flex;flex-direction:column;gap:6px"><b style="color:var(--bleu)">${esc(j.jour)}</b>${(j.lignes || []).map(l => `<span>${esc(l)}</span>`).join("")}</div>`).join("")}
+        ${(se.manque || []).length ? `<div style="padding:14px;border-radius:12px;background:#fffaf0;display:flex;flex-direction:column;gap:6px"><b style="color:var(--moutf)">Il manque</b>${se.manque.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : ""}</div>
+      </section>` : ""}
+    </section>`;
+  }).join("");
+  return blocs || `<div class="card"><h2 class="bb">Logistique</h2><p>Déposez votre feuille de route et les billets. 10 Doigts fait le reste.</p>
+    ${dep.fdr ? `<a class="btn plein" href="${esc(dep.fdr)}" target="_blank" rel="noopener">Déposer la feuille de route</a>` : ""}</div>`;
+}
+function bindLog() {
+  document.querySelectorAll("[data-ano]").forEach(b => b.onclick = () => {
+    const [se, id, v] = b.dataset.ano.split("|"); post("ano:" + se + ":" + id, v); render();
+  });
+}
+
+function renderSuivi() {
+  const st = (s) => { const k = { ok: "ok", todo: "todo", na: "na" }[s && s.etat] || "inc"; return `<span class="st ${k}">${esc((s && s.t) || (k === "ok" ? "✓" : k === "na" ? "—" : "?"))}</span>`; };
+  const rows = T.dates.map(d => {
+    const su = d.suivi || {}; const pub = visOf(d) !== "confidentiel";
+    return `<tr class="${avenir(d) ? "" : "passe"}"><td><b>${esc(d.court || d.date_txt)}</b></td><td>${esc(val(d, "salle"))}<br><span class="hint">${esc(d.ville || "")}${d.dep ? " · " + esc(d.dep) : ""}</span></td>
+      <td><span class="st ${pub ? "pub" : "conf"}">${pub ? "Public" : "Confid."}</span></td>
+      <td>${st(su.com)}<br><span class="hint" style="font-size:11px">${esc(d.src || "")}</span></td><td>${st(su.une)}</td><td>${st(su.soir)}</td><td>${st(su.agenda)}</td><td>${st(su.site)}</td></tr>`;
+  }).join("");
+  const fut = T.dates.filter(avenir), n = k => fut.filter(d => d.suivi && d.suivi[k] && d.suivi[k].etat === "todo").length;
+  const tiles = [["com", "Infos com incomplètes"], ["une", "Story à la une à faire"], ["soir", "Story ce soir à préparer"], ["agenda", "AGENDA à publier"], ["site", "Site à publier"]]
+    .map(([k, l]) => `<div class="tile ${n(k) ? "todo" : ""}"><b style="color:${n(k) ? "var(--moutf)" : "var(--vertf)"}">${n(k)}</b><span style="font-weight:700">${l}</span></div>`).join("");
+  return `<div class="tiles">${tiles}</div>
+  <div class="scroll"><table class="suivi"><thead><tr><th>Date</th><th>Lieu</th><th>Visibilité</th><th>Infos com</th><th>Story à la une</th><th>Story ce soir</th><th>AGENDA</th><th>Site</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint">✓ fait · jaune = à faire · ? = pas encore vérifié · mis à jour par la synchro${T.maj ? " · dernière : " + esc(T.maj) : ""}</p>`;
+}
+
+function render() {
+  tabs();
+  const app = $("#app");
+  if (TAB === "suivi" && ADMIN) { app.innerHTML = renderSuivi(); }
+  else if (TAB === "logistique") { app.innerHTML = renderLog(); bindLog(); }
+  else { TAB = "com"; tabs(); app.innerHTML = renderCom(); bindCom(); }
+  try { history.replaceState(null, "", location.pathname + location.hash.split("~")[0] + "~" + TAB); } catch (e) {}
+}
+function fail(t) { $("#app").innerHTML = `<p class="msg">${esc(t)}</p>`; }
+
+(async () => {
+  const full = decodeURIComponent((location.hash || "").slice(1));
+  const [main0, tab0] = full.split("~"); const [h, code] = main0.split("!");
+  const m = (h || "").match(/^([A-Za-z0-9_-]{8,64})\.([A-Za-z0-9_-]{40,64})$/);
+  if (!m) return fail("Ce lien ne permet pas d'ouvrir l'espace. Merci d'utiliser le lien reçu, en entier.");
+  FILEID = m[1];
+  try {
+    const r = await fetch("e/" + FILEID + ".json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("introuvable");
+    const box = await r.json();
+    const key = await crypto.subtle.importKey("raw", b64u(m[2]), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u(box.iv) }, key, b64u(box.ct));
+    T = JSON.parse(new TextDecoder().decode(plain));
+    if (T.type !== "tournee") throw new Error("type");
+  } catch (e) { return fail("L'espace n'a pas pu être ouvert. Le lien est peut-être incomplet ou n'est plus actif."); }
+  if (code && T.adminHash) {
+    const dg = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+    if ([...new Uint8Array(dg)].map(b => b.toString(16).padStart(2, "0")).join("") === T.adminHash) { ADMIN = true; CODE = code; }
+  }
+  load();
+  $("#titre").textContent = "Espace Tournée · " + T.artiste;
+  $("#soustitre").textContent = ADMIN ? "Vue 10 Doigts en Cavale" : (T.site_tournee ? "Site de la tournée : " + T.site_tournee : "");
+  document.title = T.artiste + " · Espace Tournée";
+  TAB = tab0 || (ADMIN ? "suivi" : "com");
+  render();
+})();
+</script>
+</body>
+</html>
