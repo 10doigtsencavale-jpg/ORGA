@@ -103,6 +103,26 @@ def appliquer(fichier, cle, lignes_json, code=""):
         miroir = ""
         if not point:
             continue
+        # Fichier déposé par le relais Google (remplace Dropbox, 04/12/2026) : Source = « depot:<id Drive>:<qui> ».
+        if source.startswith("depot:"):
+            if ev != fichier:
+                continue
+            sig = hashlib.sha256("|".join([horo, point, texte, source]).encode()).hexdigest()[:16]
+            if sig in vus:
+                continue
+            vus.add(sig)
+            parts = source.split(":", 2); fid = parts[1] if len(parts) > 1 else ""
+            nom = texte.split(" : ", 1)[-1].strip()[:120]
+            old = data["reponses"].get(point) or {}
+            noms = [n for n in str(old.get("texte", ""))[7:].split(", ") if n] if str(old.get("texte", "")).startswith("Reçu : ") else []
+            if nom not in noms: noms.append(nom)
+            date = date_iso(horo)
+            r = {"texte": ("Reçu : " + ", ".join(noms))[:200], "date": date, "source": "10DEC", "auteur": "Dépôt de fichier", "statut": "ok",
+                 "fichiers": (old.get("fichiers") or []) + [fid]}
+            data["reponses"][point] = r
+            e = {"date": date, "point": point, "texte": "Fichier reçu : " + nom, "source": "depot", "auteur": "Dépôt de fichier", "fichier": fid}
+            data["journal"].append({k: v for k, v in e.items() if k != "fichier"}); nouveau.append(e)
+            continue
         if ev != fichier:
             if ev not in jf or point.startswith("question:") or not partage(point):
                 continue

@@ -12,7 +12,7 @@ Utilisatrice : Aurélie (dys) → messages très courts, en français.
 ## Sources
 - Liens et clés (PRIVÉ) : Google Sheet `13SHwVBred-64KyFpYXii0AkPId6Bpbt7Pa4fX4E_6Ds`, plage `A2:H60`
   (A événement, B date, C fichier, D clé, E lien organisateur, F statut, G lien équipe, H fiche FDR).
-- Réponses du formulaire : Google Sheet `1NatPxZGANex5h7bpHgqw4OHNjiiWZR3OemN3m9ApwXo`, premier onglet, `A1:E5000`
+- Réponses (relais Google de contact@, depuis le 04/12/2026 ; « ORGA - réponses (contact@) » dans 08 - CLAUDE) : Google Sheet `1g_siF-ZRJEramgtkRjxfPFcPmXnoZ3uWDeuL3Sz5XJM`, premier onglet, `A1:E5000`
   (Horodateur, Événement, Point, Réponse, Source). Source = `orga`, `10DEC:ok` ou `10DEC:todo`. Point = id du point, ou `question:<sujet>`.
 
 ## Étapes
@@ -28,14 +28,14 @@ Utilisatrice : Aurélie (dys) → messages très courts, en français.
    **Lien envoyé** : si la sortie d'`appliquer` contient `"envoi": "JJ/MM/AAAA"` (coché dans la page équipe au moment de copier le lien),
    écris cette date en colonne I (« Lien envoyé le ») de la ligne de l'événement dans le tableau des liens, SEULEMENT si I est vide,
    et mets la colonne F (Statut) à « Envoyé » sauf si elle contient « pause ». Pas de notification pour ça.
-3 bis. **Fichiers déposés (Dropbox)** : `python3 -I tools/orga.py depots <fichier> <clé>` → liste des points avec un dossier Dropbox.
-   Pour chaque point avec `"recu": false` : `mcp__Dropbox__list_folder` sur `dossier`. S'il contient au moins un fichier :
-   `python3 -I tools/orga.py recu <fichier> <clé> <point> "<noms des fichiers, séparés par des virgules>"` → le point passe à « Reçu » sur la page.
-   Puis compte-le comme une nouveauté : dans la FDR, une ligne « 📎 <titre> reçu : <noms> » (dossiers « Documents organisateur » :
-   partie « 📝 INFOS & REMARQUES » ; dossier « Visuels » : idem). Ne déplace, ne renomme, ne supprime rien dans Dropbox.
-   **Feuille de route / fiche du festival ou de la salle** (dossier « Documents organisateur », décidé par Aurélie le 27/10/2026) :
-   lis chaque nouveau fichier avec `mcp__Dropbox__fetch` et remplis l'espace exactement comme pour un mail (étape 3 ter, mêmes règles) :
-   `python3 -I tools/orga.py points …` puis `mail` avec `"auteur": "<festival> · feuille de route"`, `"mail": "dropbox:<file_id>"` (évite de relire le même fichier).
+3 bis. **Fichiers déposés (relais Google, plus de Dropbox depuis le 04/12/2026)** : les organisateurs déposent leurs fichiers depuis la page.
+   Le relais les range dans le Drive partagé « ORGA - DÉPÔTS ORGANISATEURS » (id 1RtIj9rshE2M_jCgIQG9JhSrTJzmH5E2I), dossier <fichier de l'espace>/<point>,
+   et ajoute une ligne aux réponses : Réponse = « Fichier déposé : <nom> », Source = « depot:<id Drive du fichier>:<qui> ».
+   `appliquer` les traite tout seul : le point passe à « Reçu », et la nouveauté porte `"fichier": "<id Drive>"`.
+   Pour chaque nouveauté avec `fichier` : dans la FDR, une ligne « 📎 <titre du point> reçu : <nom> » (partie « 📝 INFOS & REMARQUES »).
+   **Feuille de route / fiche du festival ou de la salle** (point du sujet « Documents organisateur », décidé par Aurélie le 27/10/2026) :
+   lis le fichier avec Google Drive `download_file_content` (ou `read_file_content`) et remplis l'espace exactement comme pour un mail (étape 3 ter, mêmes règles) :
+   `python3 -I tools/orga.py points …` puis `mail` avec `"auteur": "<festival> · feuille de route"`, `"mail": "drive:<id du fichier>"` (évite de relire le même fichier).
    Horaires du planning, runs (date, heure, nb, départ, arrivée, chauffeur), repas (`cat-midi`, `cat-soir`, `cat-lieu`,
    `rp-mode-midi` / `rp-mode-soir` = « place » ou « panier »), contacts (`c-…` : « Nom · mail · tél. »).
    Jamais d'écrasement : une case déjà remplie, ou une heure pré-remplie par l'équipe dans le planning, qui diffère → conflit à signaler, pas à trancher.
@@ -43,6 +43,9 @@ Utilisatrice : Aurélie (dys) → messages très courts, en français.
    Événements jumeaux (deux artistes le même soir, un espace chacun, champ `jumeaux` dans le fichier chiffré) : rien à faire de plus.
    `appliquer` lancé sur chaque espace reprend tout seul les réponses des sujets communs de l'autre espace (accueil, runs, pass, horaires, com, presse, photos, sécurité, contacts du festival),
    sauf si l'espace a déjà sa propre réponse. Ces reprises portent « repris de l'espace … » dans `auteur` : ne les reporte qu'une fois dans la FDR (même fiche FDR pour les deux espaces).
+   Ne déplace, ne renomme, ne supprime rien dans le Drive.
+   Anciens dépôts Dropbox : tant que Dropbox existe, `python3 -I tools/orga.py depots <fichier> <clé>` puis `mcp__Dropbox__list_folder` sur chaque `dossier` encore `"recu": false` ;
+   s'il y a un fichier : `python3 -I tools/orga.py recu <fichier> <clé> <point> "<noms>"`. Si Dropbox ne répond plus, saute cette partie sans alerte.
 3 ter. **Infos reçues par mail (Gmail)** — décidé par Aurélie le 26/10/2026 : ce qui arrive par mail remplit l'espace, pour ne rien reporter à la main.
    Pour chaque événement à venir du tableau des liens (date ≥ aujourd'hui, statut sans « pause ») :
    a. `python3 -I tools/orga.py points <fichier> <clé>` → tous les points (id, sujet, libellé, type, choix, réponse actuelle, commun_aux_2_concerts).

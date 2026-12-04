@@ -1014,7 +1014,7 @@ const SHORT = { setlist: "Setlist / Dresscode", son: "Les retours son", talkback
 const PREVIEW = false;
 let TOKEN = "", LS = "orga", FILEID = "", ADMIN = false, ADMINPART = "", LASTSEEN = "";
 /* Formulaire Google qui reçoit les réponses (rempli à la mise en service). */
-const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSduVfDHGsYRQjoz9kRyZXjB6o-_KfHsIu15AlCrXnDhPfM7kA/formResponse",
+const FORM = { url: "https://script.google.com/macros/s/AKfycbwVLT85-u1cvI7Qc-F9lNPXp2qUDfVRGVPJHdrBjqYhIyyupYjMicC_YlHULGtnSxxv/exec",
   ev: "338904261", pt: "1150754807", rep: "1563863016", src: "591334309" };
 /* Qui répond : prénom + rôle, demandé une fois et gardé sur l'appareil. */
 let AUTEUR = ""; try { AUTEUR = localStorage.getItem("orga-auteur") || ""; } catch (e) {}
@@ -1532,13 +1532,15 @@ function setVu(key, texte) {
 }
 
 /* ===== Vue sujet ===== */
+function upHint(id, def) {
+  const t = sent["team-" + id], got = t && t.statut === "ok" ? t.texte : "", mine = (sent["up-" + id] || []).join(", ");
+  return got ? `✓ ${esc(got)}` : mine ? `✓ Envoyé : ${esc(mine)}. Le point passe à « Reçu » sous une heure.` : def;
+}
 function fileButtons(p, label) {
   label = label || "Déposer un fichier";
-  const url = p.depot || EVENT.depotFichiers, t = sent["team-" + p.id], got = t && t.statut === "ok" ? t.texte : "";
-  return `<div class="actions">${url
-    ? `<a class="btn btn-depot" href="${esc(url)}" target="_blank" rel="noopener">${SVGL(UPD)}${esc(label)}</a>`
-    : ""}</div>
-    <span class="hint">${url ? (got ? `✓ ${esc(got)}` : "Sans compte Dropbox. Le point passe à « Reçu » dès que le fichier arrive.") : (p.type === "fichier" ? `Envoyez le fichier à <a href="mailto:${esc(EVENT.referente.mail)}">${esc(EVENT.referente.mail)}</a>.` : "")}</span>`;
+  if (!(p.depot || EVENT.depotFichiers || p.dossier || p.type === "fichier")) return `<div class="actions"></div><span class="hint"></span>`;
+  return `<div class="actions"><label class="btn btn-depot">${SVGL(UPD)}${esc(label)}<input type="file" multiple hidden data-up="${esc(p.id)}"></label></div>
+    <span class="hint" data-uph="${esc(p.id)}">${upHint(p.id, "Sans compte. 20 Mo maximum par fichier. Le point passe à « Reçu » dès que le fichier arrive.")}</span>`;
 }
 /* Champ + bouton « Envoyer → » dans la case : gris tant que vide, bleu pâle quand rempli. */
 function fw(ctl, val, label, ta) {
@@ -1741,11 +1743,33 @@ function slHTML(p) {
 }
 function slDepot(p) {
   const f = (EVENT.topics.find(t => (t.items || []).includes(p)) || { items: [] }).items.find(x => x.dans === p.id && x.type === "fichier");
-  if (!f || !f.depot) return "";
-  const t = sent["team-" + f.id], got = t && t.statut === "ok" ? t.texte : "";
-  return `<div class="sl-dep"><a class="btn btn-depot" href="${esc(f.depot)}" target="_blank" rel="noopener">${SVGL(UPD)}Déposer paroles ou audio</a>
-    <span class="hint">${got ? "✓ " + esc(got) : "Sans compte Dropbox. Fichiers strictement confidentiels."}</span></div>`;
+  if (!f) return "";
+  return `<div class="sl-dep"><label class="btn btn-depot">${SVGL(UPD)}Déposer paroles ou audio<input type="file" multiple hidden data-up="${esc(f.id)}"></label>
+    <span class="hint" data-uph="${esc(f.id)}">${upHint(f.id, "Sans compte. Fichiers strictement confidentiels. 20 Mo maximum par fichier.")}</span></div>`;
 }
+/* Dépôt de fichiers : envoyés au relais Google de contact@ (Drive partagé), plus de Dropbox (04/12/2026). */
+const UPMAX = 20 * 1024 * 1024;
+function b64File(file) { return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = ko; r.readAsDataURL(file); }); }
+document.addEventListener("change", async e => {
+  const inp = e.target.closest && e.target.closest("input[data-up]"); if (!inp || !inp.files || !inp.files.length) return;
+  const id = inp.dataset.up, files = [...inp.files]; inp.value = "";
+  if (!FORM.url || FILEID === "apercu") { toast("Aperçu : rien n'est envoyé."); return; }
+  const hint = document.querySelector(`[data-uph="${CSS.escape(id)}"]`);
+  for (const f of files) {
+    if (f.size > UPMAX) { toast(`« ${f.name} » est trop lourd (20 Mo maximum). Envoyez-le par mail à ${EVENT.referente.mail}.`); continue; }
+    if (hint) hint.textContent = `Envoi de « ${f.name} »…`;
+    try {
+      const body = new URLSearchParams();
+      body.append("kind", "fichier"); body.append("entry." + FORM.ev, FILEID); body.append("entry." + FORM.pt, id);
+      body.append("entry." + FORM.src, ADMIN && MODE === "equipe" ? "10DEC" : (AUTEUR ? "orga:" + AUTEUR : "orga"));
+      body.append("name", f.name); body.append("mime", f.type || "application/octet-stream"); body.append("data", await b64File(f));
+      await fetch(FORM.url, { method: "POST", mode: "no-cors", body });
+      sent["up-" + id] = [...new Set([...(sent["up-" + id] || []), f.name])]; save();
+      toast(`« ${f.name} » envoyé ✓`);
+    } catch (err) { toast(`« ${f.name} » n'est pas parti. Vérifiez votre connexion et réessayez.`); }
+  }
+  if (hint) hint.innerHTML = upHint(id, "");
+});
 function slSet(id, v) { const now = slNow();
   if (ADMIN && MODE === "equipe") sent["team-" + id] = { texte: v, statut: "ok", date: now }; else sent[id] = { texte: v, date: now };
   save(); post(id, v, SOURCE()); }

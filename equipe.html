@@ -302,7 +302,7 @@ function rowHTML(e, past) {
   const more = [e.lienOrga ? `<button type="button" role="menuitem" data-copy="${esc(e.lienOrga)}" data-file="${esc(e.fichier)}">Copier le lien orga</button>` : "",
     e.lienOrga && !sentOf(e) && e.lienEquipe ? `<button type="button" role="menuitem" data-sent="${esc(e.fichier)}">Marquer « lien envoyé »</button>` : "",
     e.fdr ? `<a role="menuitem" href="${esc(e.fdr)}" target="_blank" rel="noopener">FDR ↗</a>` : "",
-    e.dropbox ? `<a role="menuitem" href="${esc(e.dropbox)}" target="_blank" rel="noopener">Dropbox ↗</a>` : ""].join("");
+    e.dropbox ? `<a role="menuitem" href="${esc(e.dropbox)}" target="_blank" rel="noopener">Dépôts ↗</a>` : ""].join("");
   const open = MENU === e.fichier;
   return `<article class="row">
     ${e.lienEquipe ? `<a class="c-con c-go" href="${esc(e.lienEquipe)}" title="Ouvrir l'espace de ce concert">${con}</a>` : `<div class="c-con">${con}</div>`}
@@ -344,7 +344,7 @@ function render() {
 }
 /* Lien envoyé : noté tout de suite sur cet appareil, et transmis par le formulaire (signé avec le code équipe)
    pour que la synchro remplisse « Lien envoyé le » dans le tableau des liens. */
-const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSduVfDHGsYRQjoz9kRyZXjB6o-_KfHsIu15AlCrXnDhPfM7kA/formResponse",
+const FORM = { url: "https://script.google.com/macros/s/AKfycbwVLT85-u1cvI7Qc-F9lNPXp2qUDfVRGVPJHdrBjqYhIyyupYjMicC_YlHULGtnSxxv/exec",
   ev: "338904261", pt: "1150754807", rep: "1563863016", src: "591334309" };
 const sentOf = e => e.envoye || store.get("orga-envoi-" + e.fichier) || "";
 async function markSent(fichier) {
