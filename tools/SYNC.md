@@ -120,7 +120,9 @@ Utilisatrice : Aurélie (dys) → messages très courts, en français.
    L'hébergement de la nuit du concert (partie « 🛏️ HÉBERGEMENT ») est affiché à l'organisateur (nom, adresse, nuit) — jamais les codes.
    Si la sortie contient des `alertes` (horaire ou hébergement changé) : la page affiche déjà une alerte orange ; mets-les dans la notification.
 4 bis. **Accueil équipe** (equipe.html) : lis aussi `O2:Q2` du tableau des liens (fichier, clé, code de l'accueil équipe) et `A1:M60`
-   (écris `values` tel quel dans `/tmp/orga/liens.json`, hors du dépôt), puis `python3 -I tools/orga.py accueil /tmp/orga/liens.json <fichier> <clé> <code>`.
+   (écris `values` tel quel dans `/tmp/orga/liens.json`, hors du dépôt), et l'onglet `TOURNÉES!A1:F30` (écris `values` dans `/tmp/orga/tournees.json`),
+   puis `python3 -I tools/orga.py accueil /tmp/orga/liens.json <fichier> <clé> <code> /tmp/orga/tournees.json`.
+   Les tournées (Espace Tournée, `tournee.html`, outil `tools/tournee.py`) apparaissent en haut de l'accueil équipe.
    Il ne réécrit la liste que si un événement a changé (`{"inchange": true}` sinon). Ne mets jamais la clé ni le code dans un message ou un commit.
 4 ter. **Encart « ⚠️ CHANGEMENTS » de la FDR : court** — décidé par Aurélie le 07/11/2026. L'équipe ne doit pas être noyée d'infos.
    - Seulement un VRAI changement (quelque chose qui était prévu et qui change : horaire, train, lieu, équipe, date).

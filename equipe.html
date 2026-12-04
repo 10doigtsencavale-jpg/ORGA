@@ -324,6 +324,15 @@ function render() {
     const nv = newOf(e); if (nv.length) items.push(`<b>${esc(n)}</b> : ${nv.length} nouvelle${nv.length > 1 ? "s" : ""} réponse${nv.length > 1 ? "s" : ""}${nv[nv.length - 1].auteur ? " (" + esc(nv[nv.length - 1].auteur) + ")" : ""}`);
     if (s.late.length && dOf(e) >= t0) items.push(`<b>${esc(n)}</b> : date dépassée (${esc(s.late.join(", "))})`); });
   let html = items.length ? `<section class="today" aria-live="polite"><h2 class="bb">À voir aujourd'hui</h2><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></section>` : "";
+  /* Tournées (Espace Tournée, page tournee.html) : en haut, pour les retrouver tout de suite. */
+  const tours = DATA.tournees || [];
+  if (tours.length) html += `<section class="stage st-all" aria-label="Tournées"><div class="sh"><h2 class="bb">Tournées</h2><span class="bb">${tours.length}</span></div>
+    ${tours.map(t => { const u = new URL(t.lienEquipe, location.href); const ok = /^#[A-Za-z0-9_-]{8,64}\.[A-Za-z0-9_-]{40,64}![A-Za-z0-9_-]+$/.test(u.hash);
+      const fut = (t.dates || []).filter(d => !d.iso || new Date(d.iso + "T00:00:00") >= t0);
+      return `<div class="tourn" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;margin:8px 0;border-radius:14px;background:#fff;border:2px solid #87cabe">
+        <div style="flex:1 1 240px"><b style="font-size:17px">${esc(t.nom)}</b><br><span style="font-size:14px;color:#4a5175">${fut.length ? "Prochaine date : " + esc(fut[0].court || fut[0].iso) + " · " + esc(fut[0].salle || "") + " · " + fut.length + " à venir" : "Aucune date à venir"}</span></div>
+        ${ok ? `<a href="tournee.html${esc(u.hash)}" style="min-height:44px;padding:0 18px;border-radius:12px;background:#2e3bb2;color:#fff;font-weight:700;display:inline-flex;align-items:center;text-decoration:none">Ouvrir le suivi</a>` : ""}
+        ${t.dossier ? `<a href="${esc(t.dossier)}" target="_blank" rel="noopener" style="min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #2e3bb2;color:#2e3bb2;font-weight:700;display:inline-flex;align-items:center;text-decoration:none">Dossier de dépôt</a>` : ""}</div>`; }).join("")}</section>`;
   /* Une seule liste, par date (les étapes « À vérifier / En attente / Prêt » ont été retirées le 26/10/2026 : elles embrouillaient). */
   up.sort((a, b) => (a.iso || "9999").localeCompare(b.iso || "9999"));
   html += `<section class="stage st-all" aria-label="Concerts à venir"><div class="sh"><h2 class="bb">Concerts à venir</h2><span class="bb">${up.length}</span>

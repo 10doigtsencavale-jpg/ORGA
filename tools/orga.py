@@ -305,7 +305,7 @@ def recu(fichier, cle, point, noms):
     d["maj"] = now.strftime("%d/%m/%Y"); ecrire(fichier, cle, d)
     print(json.dumps({"point": point, "texte": texte}, ensure_ascii=False))
 
-def accueil(liens_json, fichier, cle, code):
+def accueil(liens_json, fichier, cle, code, tournees_json=""):
     """Accueil équipe : liste chiffrée de tous les événements du tableau privé des liens.
     Chiffrée avec une clé dérivée du lien (#fichier.clé) ET du code équipe : le lien seul ne suffit pas."""
     import hashlib
@@ -329,13 +329,27 @@ def accueil(liens_json, fichier, cle, code):
             e["erreur"] = "Espace illisible : " + type(ex).__name__
         evs.append(e)
     evs.sort(key=lambda e: e.get("iso") or "9999")
-    data = {"maj": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "evenements": evs}
+    tournees = []
+    if tournees_json:  # onglet « TOURNÉES » du tableau des liens : A nom, B fichier, C clé, D lien prod, E lien équipe, F dossier Drive
+        for row in json.load(open(tournees_json))[1:]:
+            row = (list(row) + [""] * 6)[:6]
+            nom, f_, k_, lprod, lequipe, dossier = [str(x).strip() for x in row]
+            if nom and lequipe:
+                t = {"nom": nom, "lienEquipe": lequipe, "dossier": dossier}
+                try:
+                    d = lire(f_, k_)
+                    t["artiste"] = d.get("artiste", "")
+                    t["dates"] = [{"iso": x.get("iso", ""), "court": x.get("court", ""), "salle": x.get("salle", "")} for x in d.get("dates", [])]
+                except Exception as ex:
+                    t["erreur"] = "Espace illisible : " + type(ex).__name__
+                tournees.append(t)
+    data = {"maj": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "evenements": evs, "tournees": tournees}
     key = hashlib.pbkdf2_hmac("sha256", code.encode(), unb64(cle), 200000, 32)
     iv = os.urandom(12)
     raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
     json.dump({"v": 2, "kdf": "pbkdf2-sha256-200000", "iv": b64(iv), "ct": b64(AESGCM(key).encrypt(iv, raw, None))},
               open(os.path.join(ROOT, "e", fichier + ".json"), "w"))
-    print(json.dumps({"evenements": [e["nom"] for e in evs]}, ensure_ascii=False))
+    print(json.dumps({"evenements": [e["nom"] for e in evs], "tournees": [t["nom"] for t in tournees]}, ensure_ascii=False))
 
 def profils(fichier, cle, values_json):
     """Reprend l'onglet « REPAS & TAILLES » de la fiche FDR (régime et tailles saisis par chaque chansigneur dans l'appli FDR)
@@ -609,5 +623,5 @@ if __name__ == "__main__":
     {"nouveau": lambda: nouveau(), "chiffrer": lambda: chiffrer(*a[1:4]), "dechiffrer": lambda: dechiffrer(*a[1:3]),
      "appliquer": lambda: appliquer(*a[1:5]), "manquants": lambda: manquants(*a[1:3]),
      "depots": lambda: depots(*a[1:3]), "recu": lambda: recu(*a[1:5]),
-     "accueil": lambda: accueil(*a[1:5]),
+     "accueil": lambda: accueil(*a[1:6]),
      "profils": lambda: profils(*a[1:4]), "equipe": lambda: equipe(*a[1:4]), "trajets": lambda: trajets(*a[1:4]), "points": lambda: points(*a[1:3]), "mail": lambda: mail(*a[1:4]), "creer": lambda: creer(*a[1:3])}[a[0]]()
