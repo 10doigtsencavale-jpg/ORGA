@@ -344,7 +344,7 @@ def accueil(liens_json, fichier, cle, code, tournees_json=""):
                      chansigneurs=d.get("chansigneurs", ""), heure=d.get("heure", ""))
             dos = next((it.get("dossier") for t in d.get("topics", []) for it in t.get("items", []) if it.get("dossier")), "")
             if dos:
-                e["dropbox"] = "https://www.dropbox.com/home" + "/".join(dos.split("/")[:3]).replace(" ", "%20")
+                e["dropbox"] = "https://drive.google.com/drive/folders/1RtIj9rshE2M_jCgIQG9JhSrTJzmH5E2I"  # dépôts : Drive partagé (plus Dropbox depuis le 04/12/2026)
         except Exception as ex:
             e["erreur"] = "Espace illisible : " + type(ex).__name__
         evs.append(e)
