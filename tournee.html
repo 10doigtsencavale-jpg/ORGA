@@ -41,7 +41,11 @@ textarea.i{padding:12px;min-height:90px;resize:vertical}
 .tirets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .tirets li{position:relative;padding-left:20px;line-height:1.4}
 .tirets li::before{content:"–";position:absolute;left:2px;top:0;font-weight:700;color:var(--bleu)}
-.tirets.manq li::before{color:var(--moutf)}
+.tirets.manq li::before{color:#9b1c1c}
+.jdate{font-family:"Bebas Neue",sans-serif;font-size:24px;line-height:1;letter-spacing:.5px;color:var(--bleu)}
+.jlieu{font-family:"Bebas Neue",sans-serif;font-size:34px;line-height:1;letter-spacing:.5px;color:var(--txt);margin-bottom:6px}
+.manque{padding:14px;border-radius:12px;background:#fde8e8;border:2px solid #f3b4b4;display:flex;flex-direction:column;gap:6px}
+.manque .jlieu{color:#9b1c1c}
 .chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--bord);background:#fff;font:700 14px Inter,sans-serif;color:var(--txt);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 .vis{display:flex;border-radius:14px;overflow:hidden;border:3px solid var(--bleu)}
@@ -202,8 +206,8 @@ function renderLog() {
       ${(se.compris || []).length ? `<section class="card" style="border:3px solid var(--turq);padding:16px">
         <h3 class="bb" style="color:var(--turqf)">Ce que nous avons compris</h3>
         ${se.chansigneuse ? `<span class="st pub" style="align-self:flex-start">Chansigneuse : ${esc(se.chansigneuse)}</span>` : ""}
-        <div class="grid">${se.compris.map(j => `<div style="padding:14px;border-radius:12px;background:#f6f7fb;display:flex;flex-direction:column;gap:6px"><b style="color:var(--bleu)">${esc(j.jour)}</b><ul class="tirets">${(j.lignes || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}
-        ${(se.manque || []).length ? `<div style="padding:14px;border-radius:12px;background:#fffaf0;display:flex;flex-direction:column;gap:6px"><b style="color:var(--moutf)">Il manque</b><ul class="tirets manq">${se.manque.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}</div>
+        <div class="grid">${se.compris.map(j => `<div style="padding:14px;border-radius:12px;background:#f6f7fb;display:flex;flex-direction:column;gap:6px">${(() => { const p = String(j.jour || "").split(" · "); return `<span class="jdate">${esc(p[0])}</span>${p.length > 1 ? `<span class="jlieu">${esc(p.slice(1).join(" · "))}</span>` : ""}`; })()}<ul class="tirets">${(j.lignes || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}
+        ${(se.manque || []).length ? `<div class="manque"><span class="jlieu">Il manque</span><ul class="tirets manq">${se.manque.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}</div>
       </section>` : ""}
     </section>`;
   }).join("");
